@@ -1,0 +1,220 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          * importing the data (inline sample of diabetes.csv, first 60 rows);
+5          data work.mydata;
+6            infile datalines dsd truncover;
+7            input Pregnancies Glucose BloodPressure SkinThickness Insulin BMI DiabetesPedigreeFunction Age Outcome;
+8            datalines;
+69         ;
+70         run;
+NOTE: DATA WORK.MYDATA
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set WORK.MYDATA has 60 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+71
+72
+73         *printing;
+74         proc print
+75         	data=work.mydata;
+76         run;
+NOTE: PROC PRINT data=WORK.MYDATA
+
+
+NOTE: There were 60 observations read from the data set WORK.MYDATA.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+77
+78         proc means data=work.mydata
+79         mean median mode std var min max;
+80
+81         proc means data=work.mydata nmiss;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+82
+83         data cleanData;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+84          set mydata;
+85          if Age = . or Glucose = . then delete;
+86         run;
+NOTE: DATA WORK.CLEANDATA
+
+
+NOTE: There were 60 observations read from the data set WORK.MYDATA.
+NOTE: The data set WORK.CLEANDATA has 58 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+87
+88         proc means data=cleanData nmiss;
+89
+90         proc sql;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+91         select count(distinct 'Pregnancies'n) as 'Pregnancies'n,
+92                count(distinct Age) as Age,
+93                count(distinct Outcome) as Outcome,
+94                count(distinct BMI) as BMI
+95           from cleanData;
+96
+97         proc stdize data=cleanData out=normalized_data;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+98            var _numeric_;
+99         run;
+NOTE: PROC STDIZE data=WORK.CLEANDATA
+
+NOTE: PROC STDIZE: Wrote 58 rows to WORK.NORMALIZED_DATA
+100
+101        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+102        proc sgplot data=cleanData;
+103        	histogram 'BMI'n /;
+104
+105        ods graphics / reset width=6.4in height=4.8in imagemap;
+106        proc sgplot data=normalized_data;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+NOTE: PROC SGPLOT data=WORK.CLEANDATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+107        	histogram 'BMI'n /;
+108
+109
+110        ods graphics on;
+111        proc Univariate data=cleanData;
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+NOTE: PROC SGPLOT data=WORK.NORMALIZED_DATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot1.svg
+112        var Glucose;
+113        run;
+NOTE: PROC UNIVARIATE
+114        quit;
+115
+116        proc freq data=cleanData;
+117        table Age*Outcome;
+118        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+119
+120        ods graphics on;
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+121        proc gplot data=cleanData;
+122        plot Age*BMI;
+123        run;
+124        quit;
+NOTE: PROC GPLOT data=WORK.CLEANDATA
+
+125
+126        PROC MEANS DATA=cleanData;
+127          CLASS Outcome;
+128          VAR Glucose Age BMI BloodPressure;
+129        RUN;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+130
+131        PROC SGPLOT DATA=cleanData;
+132          VBOX Age / CATEGORY=Outcome;
+133        RUN;
+NOTE: PROC SGPLOT data=WORK.CLEANDATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot2.svg
+134
+135        PROC SGPLOT DATA=cleanData;
+136          VBOX Glucose / CATEGORY=Outcome;
+137        RUN;
+NOTE: PROC SGPLOT data=WORK.CLEANDATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot3.svg
+138
+139        PROC SGPLOT DATA=cleanData;
+140          VBOX BloodPressure / CATEGORY=Outcome;
+141        RUN;
+NOTE: PROC SGPLOT data=WORK.CLEANDATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot4.svg
+142
+143        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+144        proc sgplot data=cleanData;
+145        	scatter x='Glucose'n y='DiabetesPedigreeFunction'n /;
+146        	xaxis grid;
+147        	yaxis grid;
+148
+149        ods graphics / reset;
+150
+151
+152        ods noproctitle;
+153        ods graphics / imagemap=on;
+154        proc corr data=cleanData pearson nosimple noprob plots=none;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+NOTE: ODS Graphics is ON (format=SVG).
+NOTE: PROC SGPLOT data=WORK.CLEANDATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+155        	var 'Glucose'n 'Age'n 'BMI'n 'Insulin'n 'BloodPressure'n 'SkinThickness'n 'Outcome'n;
+156        run;
+NOTE: PROC CORR data=WORK.CLEANDATA
+
+157
+158        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+159        proc sgplot data=cleanData;
+160        	vbox 'Age'n  / category='Pregnancies'n;
+161        	yaxis grid;
+162        run;
+NOTE: PROC SGPLOT data=WORK.CLEANDATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+163        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+164
+165        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+166        proc sgplot data=cleanData;
+167        	vbox 'Age'n  / category='Outcome'n;
+168        	yaxis grid;
+169        run;
+NOTE: PROC SGPLOT data=WORK.CLEANDATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+170        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+171
+172        proc sgplot data=cleanData;
+173          vbar Pregnancies / response=Glucose stat=sum group=Outcome nostatlabel
+174                 groupdisplay=cluster;
+175          xaxis display=(nolabel);
+176          yaxis grid;
+177          run;
+NOTE: PROC SGPLOT data=WORK.CLEANDATA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+178
+179
+180
+NOTE: ODS plot written: ./ods_output/gplot_basic.svg

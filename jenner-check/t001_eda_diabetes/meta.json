@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_eda_diabetes",
+  "source_file": "Program 1.sas",
+  "source_blob_sha": "2df18902d86d0f89c1a7e2ac2bbb83c9ef12a788",
+  "source_commit": "6ef75f3140c83de3eb0037db401589c250341936",
+  "notes": "EDA script on the diabetes data; proc import of diabetes.csv replaced by an inline datalines step with the first 60 rows (same columns), all analysis steps unchanged."
+}

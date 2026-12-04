@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-04T18:10:12.964548Z",
+  "_captured_run_id": "r_79eb7a75deca4401832871dc9dcfd8cc",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.MYDATA has 60 observations and 9 variables.",
+    "NOTE: The data set WORK.CLEANDATA has 58 observations and 9 variables.",
+    "NOTE: PROC STDIZE: Wrote 58 rows to WORK.NORMALIZED_DATA"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
